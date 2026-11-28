@@ -1,8 +1,13 @@
 """TrainerTwin take-home: a voice AI mock-interview coach.
 
-Step 1: the plain cascaded pipeline, nothing custom yet.
+A cascaded voice agent that runs a 4-question mock interview.
 
-    browser mic -> AssemblyAI (STT) -> Groq (LLM) -> Deepgram (TTS) -> browser speaker
+    browser mic -> AssemblyAI (STT) -> [InterviewDirector] -> Groq (LLM)
+                -> [TagStripper] -> Deepgram (TTS) -> browser speaker
+
+The two bracketed stages are ours (processors.py). The rules of the
+interview are in interview.py, the prompts in prompts.py, the tunable
+numbers in config.py.
 
 Run:  uv run bot.py   then open  http://localhost:7860/client
 """
@@ -30,6 +35,10 @@ from pipecat.services.groq.llm import GroqLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.workers.runner import WorkerRunner
 
+from interview import Interview
+from processors import InterviewDirector, TagStripper
+from prompts import SYSTEM_PROMPT
+
 load_dotenv(override=True)
 
 # Brief: "Transport: anything you can run locally, such as a browser."
@@ -38,13 +47,6 @@ load_dotenv(override=True)
 transport_params = {
     "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
 }
-
-# Temporary prompt for step 1. The real prompts move to prompts.py in step 2.
-SYSTEM_PROMPT = (
-    "You are a warm but direct interview coach in a spoken conversation. "
-    "Your words are read aloud, so use short sentences and no lists, "
-    "markdown or emojis."
-)
 
 
 def make_llm():
@@ -111,13 +113,20 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()),
     )
 
+    # Our code owns "which question are we on" (see interview.py).
+    interview = Interview()
+    director = InterviewDirector(interview)  # adds the instruction note before the LLM
+    tag_stripper = TagStripper(interview, on_finished=lambda: worker.stop_when_done())
+
     # The pipeline: frames flow top to bottom, like an assembly line.
     pipeline = Pipeline(
         [
             transport.input(),  # audio from the browser
             stt,  # audio -> text
             user_aggregator,  # text -> user message in the history
+            director,  # CUSTOM: hold half-finished sentences, add the note
             llm,  # history -> streamed reply text
+            tag_stripper,  # CUSTOM: remove [NEXT]/[FOLLOW] before speaking
             tts,  # text -> audio
             transport.output(),  # audio to the browser
             assistant_aggregator,  # what was spoken -> assistant message in the history
@@ -135,9 +144,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     @transport.event_handler("on_client_connected")
     async def on_client_connected(transport, client):
         logger.info("Client connected")
-        context.add_message(
-            {"role": "developer", "content": "Greet the user in one short sentence."}
-        )
+        context.add_message({"role": "developer", "content": interview.opening_note()})
         await worker.queue_frames([LLMRunFrame()])
 
     @transport.event_handler("on_client_disconnected")

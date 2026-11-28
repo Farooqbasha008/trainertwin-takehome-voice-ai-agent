@@ -1,0 +1,2 @@
+# Store text files with LF line endings, so commits from Windows and Linux match.
+* text=auto eol=lf

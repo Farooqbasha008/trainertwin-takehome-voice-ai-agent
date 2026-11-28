@@ -1,0 +1,16 @@
+[project]
+name = "trainertwin-voice-agent"
+version = "0.1.0"
+description = "Mock interview practice voice agent: Pipecat, cascaded STT -> LLM -> TTS"
+readme = "README.md"
+# Pipecat 1.17 supports Python 3.11-3.14. Developed on 3.14 (a signed
+# python.org install: Windows Application Control blocks uv's unsigned
+# Python downloads).
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    # Pinned: Pipecat's API changes between releases.
+    # Smart Turn v3 is bundled in core pipecat-ai (log: "Loaded Local Smart Turn
+    # v3.x"). The local-smart-turn extra only added torch + CUDA (a 19-minute install).
+    "pipecat-ai[assemblyai,deepgram,google,groq,webrtc,silero,runner]==1.17.0",
+    "python-dotenv",
+]

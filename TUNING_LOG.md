@@ -1,0 +1,63 @@
+# Tuning log
+
+What I changed, why, and what the numbers said. Newest entry last. Raw evidence lives in `docs/`.
+Numbers marked "estimate" are not yet measured with `latency.jsonl`.
+
+## 1. LLM: Gemini free tier -> Groq (done)
+
+- **Problem:** Gemini first-chunk latency was 1.5-2.5 s at best. Most other calls timed out or returned 503
+  "high demand" or 429 quota. In the first live run the 4-6 s stall made me talk again, which cancelled the
+  pending reply and looped. Default thinking was worse (12 s+ or no answer). Evidence: `docs/llm_probe_gemini.txt`.
+- **Change:** default LLM is Groq `openai/gpt-oss-120b` with `reasoning_effort="low"`. Gemini stays selectable
+  with `LLM_PROVIDER=google`.
+- **Result:** probe median first chunk 0.39 s, 0 of 5 failed (`docs/llm_probe_groq.txt`). In the live pipeline
+  LLM TTFB was 0.40-0.49 s and time to the first full sentence 0.47-0.60 s, with 0.07-0.14 s thinking.
+  One outlier: 1.53 s TTFB on a turn with a 1,454-token prompt.
+
+## 2. Baseline with Pipecat defaults, before any turn-taking tuning
+
+Setup: Silero VAD (`stop_secs` 0.2), Smart Turn v3 as the end-of-turn strategy, AssemblyAI told to finalise
+on VAD stop (`vad_force_turn_endpoint=True`), Groq `openai/gpt-oss-120b`, Deepgram `aura-2-helena-en`,
+placeholder prompt. About one minute of Pipecat metrics, plus the full transcript (`docs/baseline_transcript.txt`).
+
+**Where the time goes (Pipecat's own metrics, not yet `latency.jsonl`):**
+
+| Stage | Observed |
+|---|---|
+| VAD silence wait | 0.2 s (setting) |
+| STT final after VAD stop | 0.28-0.69 s (mostly 0.6-0.7 s) |
+| LLM time to first full sentence | 0.47-0.60 s (one 1.67 s outlier) |
+| TTS first byte | about 0.34 s |
+| TTS first audible sample | 0.46-0.70 s, of which 0.12-0.36 s is leading silence Deepgram adds |
+| Server-side gap, "user stopped" event to "bot started speaking" | 0.81-0.95 s typical (one 2.07 s) |
+
+Estimate of what the user hears: about 1.5-2 s from going quiet to the agent's first audio (0.2 s VAD +
+STT 0.3-0.7 s + LLM sentence ~0.5 s + TTS first audio 0.5-0.7 s). The brief's example log shows about 1.2 s.
+STT and TTS are each as big as the LLM now.
+
+**What went wrong (turn-taking):** the agent replied to unfinished sentences. Every one of these ended on
+a filler or a dangling word:
+
+| User said (then paused) | Agent did |
+|---|---|
+| "The rubber spot was making the kiosk speak in" | replied "Sorry, I didn't catch that." |
+| "Yeah, so I added a bit of" | replied "Okay, what technique did you add..." |
+| "Uh, basically added a bit of uh," | replied "Please share the specific method..." |
+
+In the last minute of the log, the "End of Turn" lines were all `COMPLETE` (no `INCOMPLETE`), so Smart Turn did
+not hold any of these pauses. Because AssemblyAI finalises on every VAD stop (0.2 s of silence), the
+transcript also arrives in pieces ("uh," / "missing"; "my own vocabularies to it." / "Uh," / "a better data
+augmentation."), so the context ends up with several consecutive user messages for one answer.
+
+**Other things seen:**
+- STT misheard "Voice AI engineer" as "YCA engineer" and "main problem" as "rubber spot". Candidate fix: key
+  terms boosting in AssemblyAI.
+- With the placeholder prompt the bot answered its own question in the user's voice (8:01:50 PM). Pipecat had
+  injected its "user may have said something that was not recognized" note after an unrecognised interruption.
+  A real prompt should stop this.
+- Interrupting the bot works: it stops within a fraction of a second, and the log shows its remaining audio
+  being dropped (`unable to append audio to context`, harmless debug lines).
+
+**Planned fixes (not done yet):** a hold rule for a final transcript that ends in a filler or dangling word,
+a shorter Smart Turn fallback than the 3 s default, and checking AssemblyAI's own turn detection
+(`vad_force_turn_endpoint=False`) against Pipecat's. Each will get its own entry here with before/after numbers.

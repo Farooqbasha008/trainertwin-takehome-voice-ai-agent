@@ -1,0 +1,160 @@
+"""TrainerTwin take-home: a voice AI mock-interview coach.
+
+Step 1: the plain cascaded pipeline, nothing custom yet.
+
+    browser mic -> AssemblyAI (STT) -> Groq (LLM) -> Deepgram (TTS) -> browser speaker
+
+Run:  uv run bot.py   then open  http://localhost:7860/client
+"""
+
+import os
+
+from dotenv import load_dotenv
+from loguru import logger
+
+from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.frames.frames import LLMRunFrame
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from pipecat.runner.types import RunnerArguments
+from pipecat.runner.utils import create_transport
+from pipecat.services.assemblyai.stt import AssemblyAISTTService
+from pipecat.services.deepgram.tts import DeepgramTTSService
+from pipecat.services.google.llm import GoogleLLMService
+from pipecat.services.groq.llm import GroqLLMService
+from pipecat.transports.base_transport import BaseTransport, TransportParams
+from pipecat.workers.runner import WorkerRunner
+
+load_dotenv(override=True)
+
+# Brief: "Transport: anything you can run locally, such as a browser."
+# We only use the browser (SmallWebRTC). The browser gives us echo
+# cancellation, so the agent doesn't hear itself and self-interrupt.
+transport_params = {
+    "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
+}
+
+# Temporary prompt for step 1. The real prompts move to prompts.py in step 2.
+SYSTEM_PROMPT = (
+    "You are a warm but direct interview coach in a spoken conversation. "
+    "Your words are read aloud, so use short sentences and no lists, "
+    "markdown or emojis."
+)
+
+
+def make_llm():
+    """Build the LLM named by LLM_PROVIDER in .env (default: groq).
+
+    Why Groq: Gemini's free tier was too slow and unreliable. In
+    scripts/probe_llm.py it answered in 1.5-2.5 s at best, and most other
+    calls timed out or got 503 "high demand" / 429 quota errors
+    (numbers saved in docs/llm_probe_gemini.txt). Gemini stays as an option.
+
+    Groq's openai/gpt-oss-120b: first chunk median 0.39 s, 0 of 5 runs failed
+    (docs/llm_probe_groq.txt). It "thinks" before answering, so we ask for
+    reasoning_effort="low" to keep that thinking short.
+    """
+    if os.getenv("LLM_PROVIDER", "groq") == "google":
+        # thinking_level="minimal": Gemini 3 "thinks" before answering by
+        # default, which added 12 s+ of silence in our probe.
+        return GoogleLLMService(
+            api_key=os.environ["GOOGLE_API_KEY"],
+            settings=GoogleLLMService.Settings(
+                model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
+                system_instruction=SYSTEM_PROMPT,
+                thinking=GoogleLLMService.ThinkingConfig(thinking_level="minimal"),
+            ),
+        )
+    return GroqLLMService(
+        api_key=os.environ["GROQ_API_KEY"],
+        settings=GroqLLMService.Settings(
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+            system_instruction=SYSTEM_PROMPT,
+            reasoning_effort="low",
+        ),
+    )
+
+
+async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
+    logger.info("Starting bot")
+
+    # 1. Speech-to-text. vad_force_turn_endpoint=True (the default) means
+    #    Pipecat decides when the user is done, and tells AssemblyAI to
+    #    finalise the transcript immediately ("ForceEndpoint").
+    stt = AssemblyAISTTService(
+        api_key=os.environ["ASSEMBLYAI_API_KEY"],
+        vad_force_turn_endpoint=True,
+    )
+
+    # 2. The LLM (Groq or Gemini, see make_llm above).
+    llm = make_llm()
+
+    # 3. Text-to-speech, over a WebSocket (lower latency than the HTTP version).
+    tts = DeepgramTTSService(
+        api_key=os.environ["DEEPGRAM_API_KEY"],
+        settings=DeepgramTTSService.Settings(
+            voice=os.getenv("DEEPGRAM_VOICE", "aura-2-helena-en"),
+        ),
+    )
+
+    # The conversation history, plus the two "aggregators" that write into it:
+    #   user_aggregator      collects the transcript and decides "the user's turn is over"
+    #   assistant_aggregator records what the bot actually said
+    context = LLMContext()
+    user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
+        context,
+        user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()),
+    )
+
+    # The pipeline: frames flow top to bottom, like an assembly line.
+    pipeline = Pipeline(
+        [
+            transport.input(),  # audio from the browser
+            stt,  # audio -> text
+            user_aggregator,  # text -> user message in the history
+            llm,  # history -> streamed reply text
+            tts,  # text -> audio
+            transport.output(),  # audio to the browser
+            assistant_aggregator,  # what was spoken -> assistant message in the history
+        ]
+    )
+
+    worker = PipelineWorker(
+        pipeline,
+        params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        idle_timeout_secs=runner_args.pipeline_idle_timeout_secs,
+    )
+    runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
+    await runner.add_workers(worker)
+
+    @transport.event_handler("on_client_connected")
+    async def on_client_connected(transport, client):
+        logger.info("Client connected")
+        context.add_message(
+            {"role": "developer", "content": "Greet the user in one short sentence."}
+        )
+        await worker.queue_frames([LLMRunFrame()])
+
+    @transport.event_handler("on_client_disconnected")
+    async def on_client_disconnected(transport, client):
+        logger.info("Client disconnected")
+        await runner.cancel()
+
+    await runner.run()
+
+
+async def bot(runner_args: RunnerArguments):
+    """Entry point used by Pipecat's development runner."""
+    transport = await create_transport(runner_args, transport_params)
+    await run_bot(transport, runner_args)
+
+
+if __name__ == "__main__":
+    from pipecat.runner.run import main
+
+    main()

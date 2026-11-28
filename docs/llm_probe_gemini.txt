@@ -1,0 +1,50 @@
+Gemini free-tier latency probe: first version of scripts/probe_llm.py
+Run on 2026-11-28 from Chennai (WSL2), two runs in the afternoon/evening IST.
+Each line = one streamed request: one short user sentence, max 80 output tokens.
+"thinking=minimal" = thinking_level "minimal"; "thinking=default" = the model's own default.
+"NO ANSWER within 25s" = no text chunk arrived before the 25 s timeout.
+Run 2 was interrupted before it finished. Output pasted verbatim below.
+Conclusion: the free tier gave 1.5-2.5 s at best, and most other calls
+timed out, returned 503 (high demand) or 429 (quota). So the default LLM
+is now Groq (see make_llm in bot.py).
+
+--- run 1 ---
+Flash models this key can use:
+   models/gemini-2.5-flash
+   models/gemini-2.5-flash-lite
+   models/gemini-2.5-flash-image
+   models/gemini-3.1-flash-lite
+   models/gemini-3.1-flash-image
+   models/gemini-3.1-flash-lite-image
+   models/gemini-3.5-flash
+   models/gemini-3.5-flash-lite
+   models/gemini-omni-flash-preview
+   models/gemini-3.6-flash
+   models/gemini-3.7-flash
+   models/gemini-3.8-flash
+
+gemini-3.6-flash           thinking=minimal  run 1: first chunk 1.79s, finished 1.83s
+gemini-3.6-flash           thinking=minimal  run 2: first chunk 1.46s, finished 1.46s
+gemini-3.6-flash           thinking=default  run 1: NO ANSWER within 25s
+gemini-3.6-flash           thinking=default  run 2: first chunk no text, finished 12.47s
+gemini-3.5-flash           thinking=minimal  run 1: first chunk 2.47s, finished 2.48s
+gemini-3.5-flash           thinking=minimal  run 2: NO ANSWER within 25s
+gemini-3.5-flash           thinking=default  run 1: first chunk 5.01s, finished 5.01s
+gemini-3.5-flash           thinking=default  run 2: first chunk 16.31s, finished 16.31s
+gemini-3.1-flash-lite      thinking=minimal  run 1: NO ANSWER within 25s
+gemini-3.1-flash-lite      thinking=minimal  run 2: FAILED ServerError: 503 Service Unavailable ("This model is currently experiencing high demand")
+gemini-3.1-flash-lite      thinking=default  run 1: NO ANSWER within 25s
+gemini-3.1-flash-lite      thinking=default  run 2: first chunk 11.18s, finished 11.18s
+
+--- run 2 (later the same day; same model list as above) ---
+gemini-3.6-flash           thinking=minimal  run 1: NO ANSWER within 25s
+gemini-3.6-flash           thinking=minimal  run 2: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.6-flash           thinking=default  run 1: first chunk no text, finished 1.44s
+gemini-3.6-flash           thinking=default  run 2: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.5-flash           thinking=minimal  run 1: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.5-flash           thinking=minimal  run 2: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.5-flash           thinking=default  run 1: FAILED ClientError: 429 Too Many Requests ("You exceeded your current quota")
+gemini-3.5-flash           thinking=default  run 2: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.1-flash-lite      thinking=minimal  run 1: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.1-flash-lite      thinking=minimal  run 2: FAILED ServerError: 503 Service Unavailable ("high demand")
+gemini-3.1-flash-lite      thinking=default  run 1: first chunk 22.45s, finished 22.74s

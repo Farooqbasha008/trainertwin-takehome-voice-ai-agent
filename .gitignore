@@ -1,0 +1,10 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# per-run output; the recorded session is copied to the repo root on purpose
+sessions/

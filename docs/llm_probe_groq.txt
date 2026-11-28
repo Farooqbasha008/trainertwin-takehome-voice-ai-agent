@@ -1,0 +1,34 @@
+Groq latency probe: scripts/probe_groq.py
+Run on 2026-11-28 from Chennai (WSL2). Each line = one streamed request: one short
+user sentence, max 200 output tokens, reasoning_effort "low" for the gpt-oss models.
+"first chunk" = seconds until the first spoken-text chunk arrives.
+Note: the Llama models in Groq's docs returned 404 for this API key (not in its model
+list below), so they could not be tested. Output pasted verbatim.
+Conclusion: openai/gpt-oss-120b is both faster and more reliable here, so it is the default.
+
+Models this key can use:
+   allam-2-7b
+   canopylabs/orpheus-arabic-saudi
+   canopylabs/orpheus-v1-english
+   meta-llama/llama-prompt-guard-2-22m
+   meta-llama/llama-prompt-guard-2-86m
+   openai/gpt-oss-120b
+   openai/gpt-oss-20b
+   openai/gpt-oss-safeguard-20b
+   qwen/qwen3.8-27b
+   whisper-large-v3
+   whisper-large-v3-turbo
+
+openai/gpt-oss-20b         run 1: first chunk 2.61s
+openai/gpt-oss-20b         run 2: first chunk 0.52s
+openai/gpt-oss-20b         run 3: first chunk 0.54s
+openai/gpt-oss-20b         run 4: first chunk 0.55s
+openai/gpt-oss-20b         run 5: first chunk 0.57s
+  -> openai/gpt-oss-20b: median 0.55s, 0 of 5 runs failed
+
+openai/gpt-oss-120b        run 1: first chunk 0.50s
+openai/gpt-oss-120b        run 2: first chunk 0.64s
+openai/gpt-oss-120b        run 3: first chunk 0.34s
+openai/gpt-oss-120b        run 4: first chunk 0.34s
+openai/gpt-oss-120b        run 5: first chunk 0.39s
+  -> openai/gpt-oss-120b: median 0.39s, 0 of 5 runs failed

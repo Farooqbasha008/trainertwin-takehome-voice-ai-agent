@@ -119,6 +119,14 @@ def test_questions_asked_in_order_never_skipped():
     assert set(asked) <= {0, 1, 2, 3}
 
 
+def test_note_sends_filler_only_answers_to_follow_up_not_next():
+    # Real failure (29 Nov 17:20): "Uh, I built this" counted as a clear answer and the
+    # agent moved on to question 2.
+    note = Interview().turn_note()
+    assert "only filler words" in note
+    assert "[NEXT] only if the answer has at least one concrete detail" in note
+
+
 def test_looks_unfinished():
     # the three real failures from TUNING_LOG.md
     assert looks_unfinished("The rubber spot was making the kiosk speak in")

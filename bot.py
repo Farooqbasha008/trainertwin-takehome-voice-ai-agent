@@ -37,6 +37,7 @@ from pipecat.services.deepgram.tts import DeepgramTTSService
 from pipecat.services.google.llm import GoogleLLMService
 from pipecat.services.groq.llm import GroqLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
+from pipecat.turns.empty_user_turn import EmptyUserTurnConfig
 from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
 from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from pipecat.workers.runner import WorkerRunner
@@ -120,6 +121,12 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         context,
         user_params=LLMUserAggregatorParams(
             vad_analyzer=SileroVADAnalyzer(),
+            # If the user makes a sound that the speech-to-text cannot turn into
+            # words ("uh", a cough) while the bot is talking, Pipecat's default is
+            # to run the LLM again with "ask them to repeat, and repeat any
+            # question they missed". In the 29 Nov 17:20 session this made Maya
+            # say her question twice in a row. We leave such turns unanswered.
+            empty_user_turn=EmptyUserTurnConfig(interrupted_prompt=None),
             # Same as Pipecat's default end-of-turn rule (Smart Turn v3), except
             # for how long it waits when the model thinks the user is not done.
             user_turn_strategies=UserTurnStrategies(

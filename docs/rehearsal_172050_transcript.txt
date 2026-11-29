@@ -1,0 +1,29 @@
+[   9.8s] MAYA: Hello, I’m Maya. This is a short practice interview with four questions. Tell me about a project you’re proud of.
+[  17.4s] USER: So I built this, uh,
+[  21.5s] MAYA: Sorry, let me say that again. Tell me about a project you're proud of.   <-- INTERRUPTED by the user (this is what was spoken so far)
+[  22.0s] USER: Uh,
+[  26.4s] USER: I built this
+[  27.4s] MAYA: I’d love to hear more details. What was the hardest technical problem in it?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[  38.4s] MAYA: That sounds interesting. What was the hardest technical problem in it?
+[  47.7s] USER: It was to build
+[  47.9s] USER: the
+[  53.6s] USER: thing in Tamil and
+[  56.5s] USER: keep the latency low and accuracy high.
+[  64.8s] MAYA: You mentioned keeping latency low and accuracy high. Can you share one specific technique you used to reduce latency?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[  75.0s] MAYA: Can you share one specific technique you used to reduce latency?
+[  82.2s] USER: Yes, uh, what I did was
+[  85.5s] USER: I
+[  86.6s] USER: used
+[  87.6s] USER: like
+[  95.7s] USER: and WebRTC real-time streaming to, uh, make that
+[ 105.6s] MAYA: Great, using WebRTC for real-time streaming is a solid choice. How did you know it was working well?
+[ 110.9s] USER: Uh, I use
+[ 112.6s] MAYA: How did you measure the latency and accuracy to confirm it was meeting your goals?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[ 114.7s] USER: it myself.
+[ 120.3s] MAYA: You measured it yourself—good hands‑on approach. What would you do differently now?
+[ 128.6s] USER: I would, uh,
+[ 140.5s] MAYA: I hear you’d make a change. What would you do differently now?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[ 140.7s] USER: Don't know, help me.
+[ 146.7s] MAYA: Could you share one specific thing you would change in your approach to improve latency or accuracy?
+[ 151.4s] USER: Maybe use streaming LLM.
+[ 171.7s] MAYA: You gave a clear picture of the project and highlighted using WebRTC to keep latency low, which shows strong practical skill. One area to improve is describing how you measured latency and accuracy—adding exact numbers or tools would make your impact clearer. Great work, and good luck with your next interview!

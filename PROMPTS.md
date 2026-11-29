@@ -46,8 +46,8 @@ Everything you write is read aloud by a speech engine, so:
 
 ```text
 [DIRECTOR NOTE] The candidate just answered question 2 of 4: "What was the hardest technical problem in it?" Decide what to do, and begin your reply with exactly one of these tags:
-[FOLLOW] if the answer is vague, very short, or skips something worth probing (the why, a number, their own role). Then ask ONE short follow-up about something they actually said, or give a gentle nudge such as asking for one concrete example. Do not ask the next question yet. Do not follow up on every answer; only when there is something specific to ask.
-[NEXT] if the answer is clear enough. Give one short reaction that mentions something specific they said, then ask exactly: "How did you know it was working well?"
+[FOLLOW] if the answer is vague, very short, only filler words, cut off, or skips something worth probing (the why, a number, their own role). Then ask ONE short follow-up about something they actually said, or give a gentle nudge such as asking for one concrete example (if they said almost nothing, say they can take their time and ask what they built or did). Do not ask the next question yet. Do not follow up on every answer; only when there is something specific to ask.
+[NEXT] only if the answer has at least one concrete detail (what they did, how, for whom, a number). Give one short reaction that mentions something specific they said, then ask exactly: "How did you know it was working well?"
 [STAY] only if they asked you something instead of answering, or did not hear the question. Start with a few natural words (for example: Sorry, let me say that again) or answer in one short sentence, then ask the question again word for word: "What was the hardest technical problem in it?" Say it only once; do not paraphrase it.
 ```
 
@@ -55,8 +55,8 @@ Everything you write is read aloud by a speech engine, so:
 
 ```text
 [DIRECTOR NOTE] The candidate just answered question 4 of 4: "What would you do differently now?" Decide what to do, and begin your reply with exactly one of these tags:
-[FOLLOW] if the answer is vague, very short, or skips something worth probing (the why, a number, their own role). Then ask ONE short follow-up about something they actually said, or give a gentle nudge such as asking for one concrete example. Do not ask the next question yet. Do not follow up on every answer; only when there is something specific to ask.
-[NEXT] if the answer is clear enough. That was the last question. Give spoken feedback in two or three short sentences in total, based on what they actually said in all four answers. Name something specific from their answers (the project, the problem, a detail) for one thing they did well, then give one concrete thing to improve, tied to a specific answer. Do not use generic advice. Then say a short friendly goodbye. Do not ask a question.
+[FOLLOW] if the answer is vague, very short, only filler words, cut off, or skips something worth probing (the why, a number, their own role). Then ask ONE short follow-up about something they actually said, or give a gentle nudge such as asking for one concrete example (if they said almost nothing, say they can take their time and ask what they built or did). Do not ask the next question yet. Do not follow up on every answer; only when there is something specific to ask.
+[NEXT] only if the answer has at least one concrete detail (what they did, how, for whom, a number). That was the last question. Give spoken feedback in two or three short sentences in total, based on what they actually said in all four answers. Name something specific from their answers (the project, the problem, a detail) for one thing they did well, then give one concrete thing to improve, tied to a specific answer. Do not use generic advice. Then say a short friendly goodbye. Do not ask a question.
 [STAY] only if they asked you something instead of answering, or did not hear the question. Start with a few natural words (for example: Sorry, let me say that again) or answer in one short sentence, then ask the question again word for word: "What would you do differently now?" Say it only once; do not paraphrase it.
 ```
 
@@ -152,6 +152,17 @@ details"; the feedback must name something specific from the answers and give a 
 ```text
 You did well describing how the hospital deployment let you compare results, quality and latency between web and Android versions. Next time, try to give a clearer, concrete metric, like "latency dropped from three seconds to two seconds", to illustrate the impact.
 ```
+
+**v3** (`docs/rehearsal_172050_transcript.txt`, a hesitant session). Two more problems:
+
+1. A non-answer counted as an answer. After "Uh, I built this" the agent said "I'd love to hear more
+   details" and moved on to question 2.
+2. The agent said its question twice in a row. This was not our prompt: Pipecat's built-in recovery for
+   "you made a sound but nothing was transcribed" injects its own instruction ("repeat any question of
+   yours they may have missed"). We turned that off in `bot.py` (`TUNING_LOG.md`, entry 6).
+
+Prompt change (v3): `[FOLLOW]` now also covers filler-only or cut-off answers (and says they can take
+their time); `[NEXT]` is only for answers with at least one concrete detail.
 
 **A bug that looked like a prompt problem** (found 29 Nov): the agent never greeted and began with a
 follow-up. The prompt was fine; the director had overwritten the opening note (see `TUNING_LOG.md`,

@@ -141,3 +141,32 @@ user. Regression test: `test_opening_note_is_left_alone_at_the_start_of_the_call
 (reproduced the bug first, then the fix). Earlier sessions in `docs/rehearsal_*` were
 recorded with this bug; their latency numbers are still valid, but they are not what
 a first-time user would hear.
+
+## 6. Duplicate replies and a non-answer treated as an answer (17:20 session, 10 turns)
+
+Evidence: `docs/rehearsal_172050_*`. This was a deliberately hesitant session (long pauses,
+"uh," on its own), so it is a hard case; the greeting and question 1 now work.
+
+Problems seen in `transcript.txt`:
+1. **The agent said its question twice in a row** (e.g. "...Can you share one specific
+   technique you used to reduce latency?" at 64.8 s, then the same question alone at 75.0 s),
+   with no user line in between, and the latency file has turns with `stt_final_ms: null`
+   (no transcript, yet a reply). Cause: when the user starts to make a sound while the bot
+   talks and the speech-to-text returns nothing, Pipecat's default "empty user turn"
+   recovery adds its own instruction ("Briefly ask them to repeat what they said, and repeat
+   any question of yours they may have missed") and runs the LLM. Found by reading
+   `pipecat/turns/empty_user_turn.py` in 1.17.0.
+   Fix: `EmptyUserTurnConfig(interrupted_prompt=None)` in `bot.py`. Trade-off: if a real
+   interruption is not recognised, the agent stays quiet and the person has to repeat it,
+   which is better than saying every question twice.
+2. **"So I built this, uh," / "Uh, I built this" counted as an answer**: after "Uh, I built
+   this" the agent said "I'd love to hear more details" and asked question 2. Fix in the
+   prompt: FOLLOW also covers filler-only or cut-off answers (with "take your time"), and NEXT
+   needs at least one concrete detail. Test added; effect to be checked in the final session.
+3. **Numbers from this session are not representative**: p50 2637 ms / p95 6324 ms over
+   10 turns, but the slow turns are the hold rule and Smart Turn waiting for a hesitant
+   speaker, and the three `stt_final_ms: null` turns are the duplicate replies above, not
+   agent latency. The "LLM first token" column also includes that waiting, because it is
+   measured from the transcript to the first token, and the turn is only passed to the LLM
+   after the end-of-turn decision (and the hold, up to 2.5 s). On clean turns in the same
+   session the LLM stage is 0.43-0.69 s.

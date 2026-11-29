@@ -66,13 +66,27 @@ def test_stay_changes_nothing():
     assert i.state.question == 0 and i.state.followups_used == 0
 
 
-def test_interruption_discards_the_change():
+def test_reply_cancelled_before_any_sound_changes_nothing():
     i = Interview()
     i.turn_note()
     i.resolve(NEXT)
-    i.discard()  # user cut the bot off before it finished the question
-    i.commit()
+    i.discard()  # user spoke before the bot made a sound
+    i.start_speaking()
     assert i.state.question == 0
+
+
+def test_bot_started_speaking_applies_the_change_but_not_the_final_one():
+    i = Interview()
+    i.turn_note()
+    i.resolve(NEXT)
+    i.start_speaking()
+    assert i.state.question == 1
+    for _ in range(2):
+        i.turn_note(); i.resolve(NEXT); i.start_speaking()
+    i.turn_note(); i.resolve(NEXT)  # feedback
+    i.start_speaking()
+    assert not i.state.finished  # only commit() (bot finished) ends the interview
+    assert i.commit() is True
 
 
 def test_full_run_ends_with_feedback_after_four_questions():

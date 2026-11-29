@@ -1,0 +1,28 @@
+[   7.1s] MAYA: That's great. Can you share one specific result or impact the project had?
+[  13.8s] USER: The project was deployed in the hospital.
+[  20.5s] MAYA: Deploying it in a hospital shows real impact. What was the hardest technical problem in it?
+[  24.7s] USER: Converting the web app into an Android application.
+[  28.8s] MAYA: What made that conversion particularly challenging for you?
+[  35.3s] USER: I built it for the back so when I wanted to
+[  35.6s] USER: convert it into an Android application,
+[  37.0s] USER: so I have to like
+[  39.7s] USER: bit
+[  41.5s] USER: make changes to it.
+[  41.7s] USER: So that was a bit challenging.
+[  48.0s] MAYA: Sounds like adapting the back‑end for Android was tricky. How did you know it was working well?
+[  55.0s] USER: Because it was able to produce the same results when it was a web app.
+[  61.1s] MAYA: Can you give one concrete example of a result that matched between the web and Android versions?
+[  72.2s] USER: Yeah, uh, so it came the same results
+[  72.5s] USER: and quality and accuracy and latency was
+[  74.1s] USER: almost same.
+[  76.4s] USER: I mean, both versions.
+[  83.9s] MAYA: I see the results, quality and latency were almost identical. What would you do differently now?
+[  87.8s] USER: So now I would ask the hospitals
+[  90.5s] USER: what is the end
+[  96.5s] USER: thing, and then I would build around it rather than converting into a
+[  96.8s] USER: Android application from a hotel.
+[ 101.9s] MAYA: How would you involve the hospital staff in shaping the next version of the app?
+[ 107.6s] USER: So we'll get the feedbacks
+[ 107.9s] USER: from the hospital staffs.
+[ 118.7s] USER: What is good and what is bad? And, uh, keep improving the good and, uh, start changing or updating the bad.
+[ 140.3s] MAYA: You did well describing how the hospital deployment let you compare results, quality and latency between web and Android versions. Next time, try to give a clearer, concrete metric—like “latency dropped from three seconds to two seconds”—to illustrate the impact. Good luck, and thanks for practicing!

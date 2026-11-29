@@ -13,6 +13,7 @@ import asyncio
 from loguru import logger
 
 from pipecat.frames.frames import (
+    BotStartedSpeakingFrame,
     BotStoppedSpeakingFrame,
     Frame,
     InterruptionFrame,
@@ -111,7 +112,8 @@ class TagStripper(FrameProcessor):
 
     The LLM's reply arrives in small pieces ("[NE", "XT] Nice", ...), so we
     hold the first few characters until we know whether they are a tag.
-    The state change is applied only after the bot has FINISHED speaking.
+    The state change is applied when the bot STARTS speaking (the final feedback:
+    when it finishes), so a reply cancelled before any sound changes nothing.
     """
 
     def __init__(self, interview: Interview, on_finished, **kwargs):
@@ -138,8 +140,12 @@ class TagStripper(FrameProcessor):
             await self._flush_buffer()  # a very short reply with no tag
             self._reply_complete = True
             self._awaiting_speech_end = True
+        elif isinstance(frame, BotStartedSpeakingFrame):
+            # First sound heard by the user: the interview has moved on.
+            self._interview.start_speaking()
         elif isinstance(frame, InterruptionFrame):
-            # The user cut the bot off: the change is NOT applied.
+            # If the bot had not made a sound yet (or this was the final
+            # feedback) the pending change is dropped.
             self._interview.discard()
             self._reset()
         elif isinstance(frame, BotStoppedSpeakingFrame) and self._awaiting_speech_end:

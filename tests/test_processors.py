@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from pipecat.frames.frames import (
+    BotStartedSpeakingFrame,
     BotStoppedSpeakingFrame,
     InterruptionFrame,
     LLMContextFrame,
@@ -65,39 +66,70 @@ async def test_unknown_tag_is_not_spoken_as_tag():
     assert i._pending.followups_used == 1
 
 
-async def test_change_applies_only_after_bot_finishes_speaking():
+async def test_change_applies_when_bot_starts_speaking():
     async def fin():
         pass
 
-    # reply sent, bot has NOT finished speaking yet -> no change
+    # reply sent but no sound yet -> nothing changes
     i = Interview()
     i.turn_note()
     await run_test(TagStripper(i, fin), frames_to_send=reply("[NEXT] ok."))
     assert i.state.question == 0
 
-    # in real life the "bot stopped" signal arrives seconds later; SleepFrame mimics that
+    # bot starts speaking -> the interview has moved on (SleepFrame: real life has a delay)
     i = Interview()
     i.turn_note()
     await run_test(
         TagStripper(i, fin),
-        frames_to_send=reply("[NEXT] ok.") + [SleepFrame(sleep=0.2), BotStoppedSpeakingFrame()],
+        frames_to_send=reply("[NEXT] ok.") + [SleepFrame(sleep=0.2), BotStartedSpeakingFrame()],
     )
     assert i.state.question == 1
 
 
-async def test_interruption_discards_pending_change():
-    i = Interview()
-    i.turn_note()
-
+async def test_interrupted_after_speaking_started_keeps_progress():
     async def fin():
         pass
 
+    i = Interview()
+    i.turn_note()
     await run_test(
         TagStripper(i, fin),
         frames_to_send=reply("[NEXT] ok.")
-        + [SleepFrame(sleep=0.2), InterruptionFrame(), SleepFrame(sleep=0.2), BotStoppedSpeakingFrame()],
+        + [SleepFrame(sleep=0.2), BotStartedSpeakingFrame(), SleepFrame(sleep=0.2), InterruptionFrame()],
+    )
+    assert i.state.question == 1  # user heard part of it; "repeat that" repeats question 2
+
+
+async def test_cancelled_before_any_sound_changes_nothing():
+    async def fin():
+        pass
+
+    i = Interview()
+    i.turn_note()
+    await run_test(
+        TagStripper(i, fin),
+        frames_to_send=reply("[NEXT] ok.") + [SleepFrame(sleep=0.2), InterruptionFrame()],
     )
     assert i.state.question == 0
+
+
+async def test_interrupted_feedback_is_not_treated_as_finished():
+    i = Interview()
+    for tag in ("NEXT", "NEXT", "NEXT"):
+        i.turn_note(); i.resolve(tag); i.start_speaking()
+    i.turn_note()
+    ended = []
+
+    async def fin():
+        ended.append(True)
+
+    await run_test(
+        TagStripper(i, fin),
+        frames_to_send=reply("[NEXT] Great job. Bye!")
+        + [SleepFrame(sleep=0.2), BotStartedSpeakingFrame(), SleepFrame(sleep=0.2), InterruptionFrame(),
+           SleepFrame(sleep=0.2), BotStoppedSpeakingFrame()],
+    )
+    assert ended == [] and not i.state.finished
 
 
 async def test_session_ends_after_feedback():
@@ -112,7 +144,8 @@ async def test_session_ends_after_feedback():
 
     await run_test(
         TagStripper(i, fin),
-        frames_to_send=reply("[NEXT] Great job. Bye!") + [SleepFrame(sleep=0.2), BotStoppedSpeakingFrame()],
+        frames_to_send=reply("[NEXT] Great job. Bye!")
+        + [SleepFrame(sleep=0.2), BotStartedSpeakingFrame(), SleepFrame(sleep=0.2), BotStoppedSpeakingFrame()],
     )
     assert ended == [True]
 

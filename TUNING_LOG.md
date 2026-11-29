@@ -94,3 +94,30 @@ Other findings from the transcript and the fixes made:
   something specific from the candidate's answers.
 - Earlier run (14:00): "Which project?" after a follow-up skipped to question 2. Fixed
   (STAY is allowed after a follow-up), with a regression test.
+
+## 4. Restarted with the new settings (29 Nov, 16:47 session, 7 turns, 140 s)
+
+Evidence: `docs/rehearsal_164708_*`. (The 14:44 session in between ran on stale code:
+the log still said `Silence in ms: 3000.0`, because editing files does not reload a
+running `uv run bot.py`; it needs a restart.)
+
+User stopped -> first audio: p50 1706 ms, p95 2811 ms (n=7). Slowest turn 3990 ms
+(14:44, old 3.0 s setting) -> 2811 ms (1.5 s setting), roughly the 1.2 s the
+setting should save. The three slowest turns here (2639, 2568, 2811 ms) all follow
+answers with hesitations; the extra ~1-1.5 s sits in the "LLM" column because
+Pipecat was still waiting for Smart Turn / the hold rule before sending the turn on.
+Average stages: speech-to-text 497 ms, LLM 1145 ms, text-to-speech 341 ms.
+
+Answers split into 5-6 fragments ("I built it for the back so when I wanted to" /
+"convert it into..." / "so I have to like" / "bit" / ...) were stitched into one
+reply each time. Feedback is now specific and cites the candidate's own details.
+Speech-to-text still mishears accented speech ("hospital" -> "hotel", "web" -> "back"),
+and the agent then reasons from the wrong word.
+
+**Flaw found by reading this run and fixed:** the interview step used to change only
+after the bot finished speaking. If the user interrupted the "reaction + next
+question" reply (scenario C), the step was thrown away, so "sorry, repeat that"
+made the agent repeat the PREVIOUS question the user had already answered. Now the
+step changes when the bot starts speaking (the user has heard it begin); a reply
+cancelled before any sound still changes nothing, and the final feedback only counts
+as done once it has been spoken in full. Four tests cover these cases.

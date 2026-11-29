@@ -8,9 +8,13 @@ How state changes (the "layman" version):
   1. The user answers.               -> turn_note() writes instructions for the LLM.
   2. The LLM starts its reply with a tag like [NEXT].  -> resolve(tag) works out
      what the new state WOULD be, but does not apply it yet.
-  3. The bot finishes speaking without being cut off.  -> commit() applies it.
-  If the user interrupts before step 3, discard() throws the change away, so
-  the interview never moves on past a question the user did not hear.
+  3. The bot STARTS speaking.  -> start_speaking() applies it: the user has now
+     heard the beginning, so the conversation has really moved on. If they
+     interrupt and say "sorry, repeat that", the agent repeats the NEW question.
+  If the user speaks before the bot makes a sound (the reply is cancelled),
+  discard() throws the change away.
+  The final feedback is the exception: it only counts as done when the bot
+  FINISHES speaking (commit()), so an interrupted goodbye is not skipped.
 """
 
 import re
@@ -77,7 +81,13 @@ class Interview:
                 )
         # FOLLOWUP_ANSWER with any other tag: keep what turn_note() decided (move on).
 
-    # ---- step 3: the bot finished speaking (or was interrupted) -----------
+    # ---- step 3: the bot starts speaking / finishes / is cancelled ---------
+    def start_speaking(self) -> None:
+        """Apply the pending change, except the final one (see commit)."""
+        if self._pending is not None and not self._pending.finished:
+            self.state = self._pending
+            self._pending = None
+
     def commit(self) -> bool:
         """Apply the pending change. Returns True if the interview is over."""
         if self._pending is not None:

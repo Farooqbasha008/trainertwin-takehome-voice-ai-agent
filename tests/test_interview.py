@@ -38,9 +38,20 @@ def test_follow_then_forced_move_on():
     play(i, FOLLOW)
     assert (i.state.question, i.state.followups_used) == (0, 1)
     note = i.turn_note()  # answer to the follow-up: code decides, no tag needed
-    assert config.QUESTIONS[1] in note and "Do not use a tag" in note
+    assert config.QUESTIONS[1] in note
     i.commit()
     assert (i.state.question, i.state.followups_used) == (1, 0)
+
+
+def test_question_about_the_follow_up_does_not_skip_ahead():
+    # Real failure from the 29 Nov session: user said "Which project?" in reply
+    # to the follow-up and the agent jumped to question 2.
+    i = Interview()
+    play(i, FOLLOW)
+    i.turn_note()
+    i.resolve(STAY)
+    i.commit()
+    assert (i.state.question, i.state.followups_used) == (0, 1)
 
 
 def test_missing_tag_counts_as_follow_up():

@@ -61,18 +61,21 @@ class Interview:
 
     # ---- step 2: the LLM's tag arrives ------------------------------------
     def resolve(self, tag: str | None) -> None:
-        if self._kind is not Kind.FIRST_ANSWER:
-            return  # the other kinds were already decided in turn_note()
-        if tag == NEXT:
-            self._pending = self._advanced()
-        elif tag == STAY:
+        if self._kind is Kind.OPENING:
+            return
+        if tag == STAY:
+            # They asked something / did not hear: say it again, change nothing.
             self._pending = self.state
-        else:
-            # FOLLOW, or the LLM forgot the tag. Treat both as a follow-up:
-            # this still makes progress, because the next answer always moves on.
-            self._pending = State(
-                self.state.question, self.state.followups_used + 1, False
-            )
+        elif self._kind is Kind.FIRST_ANSWER:
+            if tag == NEXT:
+                self._pending = self._advanced()
+            else:
+                # FOLLOW, or the LLM forgot the tag. Treat both as a follow-up:
+                # this still makes progress, because the next answer always moves on.
+                self._pending = State(
+                    self.state.question, self.state.followups_used + 1, False
+                )
+        # FOLLOWUP_ANSWER with any other tag: keep what turn_note() decided (move on).
 
     # ---- step 3: the bot finished speaking (or was interrupted) -----------
     def commit(self) -> bool:

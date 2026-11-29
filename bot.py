@@ -13,6 +13,8 @@ Run:  uv run bot.py   then open  http://localhost:7860/client
 """
 
 import os
+import time
+from pathlib import Path
 
 from dotenv import load_dotenv
 from loguru import logger
@@ -35,9 +37,11 @@ from pipecat.services.groq.llm import GroqLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.workers.runner import WorkerRunner
 
+import config
 from interview import Interview
 from processors import InterviewDirector, TagStripper
 from prompts import SYSTEM_PROMPT
+from session_log import LatencyObserver, attach_transcript
 
 load_dotenv(override=True)
 
@@ -133,8 +137,17 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         ]
     )
 
+    # Logs for this session: sessions/<time>/latency.jsonl and transcript.txt
+    session_dir = Path("sessions") / time.strftime("%Y%m%d-%H%M%S")
+    latency = LatencyObserver(stt, llm, session_dir / "latency.jsonl")
+    attach_transcript(
+        session_dir / "transcript.txt", user_aggregator, assistant_aggregator, config.TRAINER_NAME
+    )
+    logger.info(f"Logging this session to {session_dir}")
+
     worker = PipelineWorker(
         pipeline,
+        observers=[latency],
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
         idle_timeout_secs=runner_args.pipeline_idle_timeout_secs,
     )

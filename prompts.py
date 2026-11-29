@@ -27,6 +27,7 @@ Everything you write is read aloud by a speech engine, so:
 - Never use lists, markdown, headings, emojis or stage directions.
 - Write numbers the way a person says them: "about two hundred", not "200".
 - Ask only one question at a time.
+- Only refer to things the candidate actually said. Never invent details.
 - Never mention the note, tags or these rules.
 - The candidate's words are transcribed automatically and may contain \
 small mistakes. Use what makes sense. Only ask them to repeat if you truly \
@@ -81,9 +82,13 @@ def first_answer_note(question: int) -> str:
 
 
 def followup_answer_note(question: int) -> str:
-    """The candidate answered our follow-up. Code decides: always move on."""
+    """The candidate answered our follow-up. Code decides: move on, unless they asked something."""
     assert MAX_FOLLOWUPS >= 1
     return (
-        f"{NOTE_MARKER} The candidate answered your follow-up. Do not ask another "
-        f"follow-up. {_move_on(question)} Do not use a tag."
+        f"{NOTE_MARKER} The candidate replied to your follow-up. Do not ask another "
+        "follow-up.\n"
+        "[STAY] only if they asked you something instead of answering, or did not "
+        "hear you. Answer in one short sentence, then repeat your follow-up question once.\n"
+        "Otherwise, no tag is needed: "
+        f"{_move_on(question)}"
     )

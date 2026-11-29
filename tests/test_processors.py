@@ -168,6 +168,21 @@ async def test_director_adds_one_fresh_note():
     assert ctx.messages[-1]["role"] == "developer"
 
 
+async def test_opening_note_is_left_alone_at_the_start_of_the_call():
+    # Regression test for the bug where Maya never greeted: at connect the
+    # history holds only the opening note, and the director used to replace it.
+    i = Interview()
+    ctx = LLMContext()
+    opening = i.opening_note()
+    ctx.add_message({"role": "developer", "content": opening})
+    await run_test(
+        InterviewDirector(i), frames_to_send=[LLMContextFrame(ctx)], expected_down_frames=[LLMContextFrame]
+    )
+    assert [m["role"] for m in ctx.messages] == ["developer"]
+    assert ctx.messages[0]["content"] == opening
+    assert config.QUESTIONS[0] in opening
+
+
 async def test_director_holds_half_finished_sentence():
     i = Interview()
     ctx = make_context("So I worked on, um,")

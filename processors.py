@@ -59,6 +59,18 @@ class InterviewDirector(FrameProcessor):
 
     async def _on_user_turn(self, frame: LLMContextFrame):
         self._cancel_hold()
+
+        # Only act when the newest message is from the user. At the very start
+        # of the call there is no user message yet: the history holds just the
+        # opening note (greet + ask question 1), and we must leave it alone.
+        # (Bug found 29 Nov: without this check the opening note was replaced
+        # by "the candidate just answered question 1", so Maya never greeted
+        # and invented a follow-up to an answer that did not exist.)
+        messages = frame.context.messages
+        if not messages or messages[-1].get("role") != "user":
+            await self.push_frame(frame)
+            return
+
         last_user_text = _last_user_text(frame.context)
 
         if looks_unfinished(last_user_text):

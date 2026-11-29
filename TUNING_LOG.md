@@ -121,3 +121,23 @@ made the agent repeat the PREVIOUS question the user had already answered. Now t
 step changes when the bot starts speaking (the user has heard it begin); a reply
 cancelled before any sound still changes nothing, and the final feedback only counts
 as done once it has been spoken in full. Four tests cover these cases.
+
+## 5. Bug: the agent never greeted or asked question 1 (found 29 Nov, ~17:10)
+
+Symptom: every session started with a follow-up ("What part of the app did you work
+on?", "That's great. Can you share one specific result?") instead of a greeting and
+question 1. Every transcript since the interview logic was added shows it (first
+line is a follow-up); I read them as normal and missed it.
+
+Cause: at connect, bot.py adds the opening note and asks the LLM to speak. Pipecat's
+user aggregator turns that request into the same "context ready" frame it sends after
+a user turn, so the InterviewDirector treated it as a user turn and replaced the
+opening note with "the candidate just answered question 1", with no user message in the
+history. The LLM invented the answer. The interview then also started one step ahead
+(the first real answer counted as an answer to a follow-up).
+
+Fix: the director now only acts when the newest message in the history is from the
+user. Regression test: `test_opening_note_is_left_alone_at_the_start_of_the_call`
+(reproduced the bug first, then the fix). Earlier sessions in `docs/rehearsal_*` were
+recorded with this bug; their latency numbers are still valid, but they are not what
+a first-time user would hear.

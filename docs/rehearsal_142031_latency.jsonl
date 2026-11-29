@@ -1,0 +1,7 @@
+{"turn": 1, "user_stopped_ms": 11419, "stt_final_ms": 12004, "llm_first_token_ms": 15389, "tts_first_audio_ms": 15753, "interrupted": false}
+{"turn": 2, "user_stopped_ms": 25660, "stt_final_ms": 26158, "llm_first_token_ms": 26620, "tts_first_audio_ms": 26989, "interrupted": false}
+{"turn": 3, "user_stopped_ms": 33635, "stt_final_ms": 34120, "llm_first_token_ms": 34605, "tts_first_audio_ms": 34965, "interrupted": false}
+{"turn": 4, "user_stopped_ms": 42644, "stt_final_ms": 43128, "llm_first_token_ms": 43802, "tts_first_audio_ms": 44179, "interrupted": false}
+{"turn": 5, "user_stopped_ms": 55038, "stt_final_ms": 55493, "llm_first_token_ms": 56428, "tts_first_audio_ms": 56814, "interrupted": false}
+{"turn": 6, "user_stopped_ms": 70489, "stt_final_ms": 70951, "llm_first_token_ms": 71659, "tts_first_audio_ms": 72018, "interrupted": false}
+{"turn": 7, "user_stopped_ms": 88563, "stt_final_ms": 89157, "llm_first_token_ms": 90259, "tts_first_audio_ms": 90622, "interrupted": false}

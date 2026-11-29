@@ -57,8 +57,10 @@ def _move_on(question: int) -> str:
         )
     return (
         "That was the last question. Give spoken feedback in two or three short "
-        "sentences in total, based on what they actually said in all four answers: "
-        "one thing they did well and one concrete thing to improve. "
+        "sentences in total, based on what they actually said in all four answers. "
+        "Name something specific from their answers (the project, the problem, a detail) "
+        "for one thing they did well, then give one concrete thing to improve, tied to "
+        "a specific answer. Do not use generic advice. "
         "Then say a short friendly goodbye. Do not ask a question."
     )
 
@@ -77,7 +79,9 @@ def first_answer_note(question: int) -> str:
         "Do not follow up on every answer; only when there is something specific to ask.\n"
         f"[NEXT] if the answer is clear enough. {_move_on(question)}\n"
         "[STAY] only if they asked you something instead of answering, or did not "
-        f"hear the question. Answer in one sentence, then ask again: {_spoken_question(question)}"
+        "hear the question. Start with a few natural words (for example: Sorry, let me "
+        "say that again) or answer in one short sentence, then ask the question again "
+        f"word for word: {_spoken_question(question)} Say it only once; do not paraphrase it."
     )
 
 

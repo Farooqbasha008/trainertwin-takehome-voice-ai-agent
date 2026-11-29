@@ -31,6 +31,15 @@ UNFINISHED_ENDINGS = {
     "our", "about", "then", "is", "was", "were", "i", "we",
 }  # fmt: skip
 
+# Smart Turn is the small model that listens to the audio and decides "is this
+# sentence finished?". When it says "still going", Pipecat waits until the
+# silence reaches this many seconds, then ends the turn anyway.
+# Pipecat's default is 3.0 s. In our 29 Nov session a turn ending "Uh, yeah."
+# waited 3.2 s before the agent replied (TUNING_LOG.md, entry 3): too long.
+# 1.5 s still rides out most thinking pauses; fillers get extra time from the
+# hold rule below.
+SMART_TURN_STOP_SECS = 1.5
+
 # How long we keep waiting for the rest of the sentence before answering
 # anyway (the person may really have stopped on "uh").
 HOLD_TIMEOUT_SECS = 2.5

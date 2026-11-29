@@ -61,3 +61,36 @@ augmentation."), so the context ends up with several consecutive user messages f
 **Planned fixes (not done yet):** a hold rule for a final transcript that ends in a filler or dangling word,
 a shorter Smart Turn fallback than the 3 s default, and checking AssemblyAI's own turn detection
 (`vad_force_turn_endpoint=False`) against Pipecat's. Each will get its own entry here with before/after numbers.
+
+## 3. First run with the interview logic (29 Nov, 14:20 session, 7 turns, ~100 s)
+
+Evidence: `docs/rehearsal_142031_latency.jsonl`, `docs/rehearsal_142031_transcript.txt`.
+No interruption in this session, so `interrupted` is 0 everywhere.
+
+What worked: all four questions in order, one follow-up or nudge here and there,
+spoken feedback, session ended by itself. Answers that came in pieces
+("Make it sound, uh," / "local Tamil.") were waited for and answered once.
+
+User stopped -> first audio (`scripts/report.py`): p50 1535 ms, p95 4334 ms
+(7 turns, so p95 is simply the slowest turn). Average stages: speech-to-text 509 ms,
+LLM first token 1107 ms, text-to-speech 368 ms. Without turn 1 the LLM average is
+~0.7 s.
+
+**Problem: turn 1 took 4334 ms.** The LLM column says 3385 ms, but the LLM was not
+slow: the user's last words were "Uh, yeah.", Smart Turn judged the turn unfinished
+and Pipecat waited out its default 3.0 s fallback before handing the turn to the LLM
+(transcript shows that line closing at 14.6 s, 3.2 s after the user went quiet at 11.4 s).
+This is the "waits awkwardly long" failure the brief warns about.
+Change: `SMART_TURN_STOP_SECS` 3.0 -> 1.5 in `config.py`. Reasoning: finished
+sentences are already decided in ~0 s by the model; the number only matters when it
+says "not done", and 1.5 s still covers a normal thinking pause. Fillers ("um,", "uh,")
+and dangling words get extra time from the hold rule (2.5 s). Result to be measured
+in the recorded session.
+
+Other findings from the transcript and the fixes made:
+- "Make it sound, uh, local Tamil." got a bare repeat of question 2 (STAY). Fine in
+  principle, abrupt in tone: STAY replies now open with a few natural words.
+- Final feedback was generic ("give specific examples"). The prompt now requires naming
+  something specific from the candidate's answers.
+- Earlier run (14:00): "Which project?" after a follow-up skipped to question 2. Fixed
+  (STAY is allowed after a follow-up), with a regression test.

@@ -1,0 +1,21 @@
+[   4.2s] MAYA: What part of the app did you work on?
+[   9.2s] USER: I worked on the entire app.
+[  14.6s] USER: Uh, yeah.
+[  20.6s] MAYA: Sounds like you had broad responsibility. What was the hardest technical problem in it?
+[  24.1s] USER: Make it sound, uh,
+[  26.2s] USER: local Tamil.
+[  29.3s] MAYA: What was the hardest technical problem in it?
+[  34.1s] USER: To make it sound local Tamil.
+[  39.5s] MAYA: That sounds like a tricky localization challenge. How did you know it was working well?
+[  43.2s] USER: Because I spoke to it.
+[  49.2s] MAYA: How did you confirm that the Tamil localization felt natural to native speakers?
+[  55.5s] USER: As I was an native speaker,
+[  55.7s] USER: I was able to confirm
+[  61.8s] MAYA: Being a native speaker gave you a clear perspective. What would you do differently now?
+[  70.9s] USER: Probably I would, uh,
+[  71.2s] USER: Make those as a skill.
+[  76.0s] MAYA: Could you give one concrete example of a skill you would add or improve?
+[  81.4s] USER: Like
+[  89.0s] USER: make them into a Claude Code skill. So that I can, uh, use it in my app
+[  89.4s] USER: and any other app in the future if you want to make it local time.
+[ 101.1s] MAYA: You explained the problem clearly and showed confidence in the solution. Work on giving specific examples and steps to illustrate your ideas. Good luck, and thanks for practicing!

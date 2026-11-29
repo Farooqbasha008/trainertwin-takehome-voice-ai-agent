@@ -167,8 +167,8 @@ the Windows Snipping Tool, then compressed from 246 MB to 6.5 MB). Times are vid
   internals and provider limits, design discussion, writing most of the code and tests, debugging from my
   logs, and drafting `README.md`, `PROMPTS.md` and `TUNING_LOG.md`. I ran every session myself, reviewed the
   code, and can explain every line.
-- **Antigravity IDE**: used as the editor.
+- **Antigravity IDE**: used only as an editor and terminal, like VS Code. I did not use its AI features.
 
 ## Time spent
 
-About **X hours** over Saturday 28 and Sunday 29 November.
+About **4 hours** of hands-on work, over Saturday 28 and Sunday 29 November.

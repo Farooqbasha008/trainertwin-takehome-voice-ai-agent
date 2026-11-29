@@ -170,3 +170,19 @@ Problems seen in `transcript.txt`:
    measured from the transcript to the first token, and the turn is only passed to the LLM
    after the end-of-turn decision (and the hold, up to 2.5 s). On clean turns in the same
    session the LLM stage is 0.43-0.69 s.
+
+## 7. Recorded session (29 Nov, 19:54, 8 turns, video 3:42)
+
+Evidence: `latency.jsonl`, `transcript.txt` (repo root), `recording/`.
+Greeting and question 1 work; all four questions in order; feedback names specifics
+("explained your end-to-end role", "why you chose ElevenLabs over alternatives").
+No duplicate replies and no turns without a transcript (`stt_final_ms` never null).
+A 20-second halting answer to question 2 was waited for and answered once.
+Two real interruptions (`interrupted: true` on turns 5 and 7).
+
+User stopped -> first audio: p50 1725 ms, p95 3021 ms (n=8).
+Averages: speech-to-text 507 ms, LLM first token 1137 ms, text-to-speech 404 ms.
+The LLM column is 642-817 ms on fluent turns and ~2 s on the two hesitant ones (turns 3, 4),
+where it includes the end-of-turn wait (Smart Turn up to 1.5 s, hold up to 2.5 s).
+
+Still wrong: "The 11 labs", said while interrupting, was accepted as the answer to question 3.

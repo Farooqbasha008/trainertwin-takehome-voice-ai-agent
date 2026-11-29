@@ -1,0 +1,30 @@
+[   9.2s] MAYA: Hello, I’m Maya. This is a short practice interview with four questions. Tell me about a project you’re proud of.
+[  28.4s] USER: Hey Maya, so a project which I am proud of is Tamil Health Kiosk. So what it does basically is it captures patients' clinical symptoms and then it converts them into structured clinical summaries.
+[  28.7s] USER: And then release that information to the doctors.
+[  34.7s] MAYA: That sounds useful. What was your specific role in building the Tamil Health Kiosk?
+[  43.7s] USER: My specific role in building the Tamil Health Kiosk was I wanted end-to-end, so right from the
+[  45.3s] USER: scratch of, you know, like planning it,
+[  51.9s] USER: planning, tech stacks, building it, front-end, back-end deployment, LLM
+[  52.3s] USER: everything I handled.
+[  60.0s] MAYA: You handled everything from planning to deployment, which is impressive. What was the hardest technical problem in it?
+[  66.3s] USER: Uh, the hardest technical problem
+[  66.9s] USER: in it
+[  69.8s] USER: was, uh,
+[  71.2s] USER: Uh,
+[  72.9s] USER: in
+[  73.2s] USER: the
+[  82.0s] USER: And uh, it was choosing the right technical stacks
+[  87.5s] MAYA: Could you share one concrete example of a stack choice you made and why it mattered?
+[ 110.0s] USER: One uh, uh, uh, example of a stack choice which I, uh, made was using ElevenLabs for as the TTS
+[ 117.6s] MAYA: Using ElevenLabs for TTS shows you considered voice quality. How did you know it was working well?
+[ 122.5s] USER: What?
+[ 126.8s] MAYA: Sorry, let me say that again. How did you know it was working well?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[ 127.7s] USER: The
+[ 128.0s] USER: 11 labs
+[ 134.5s] MAYA: You mentioned ElevenLabs as the TTS solution. What would you do differently now?
+[ 146.5s] USER: Right now what I would do differently is maybe research some TTS providers for better
+[ 146.8s] USER: spoken Tamil versions and then use them.
+[ 151.5s] MAYA: Could you give one specific example of a Tamil TTS provider you might try next time?   <-- INTERRUPTED by the user (this is what was spoken so far)
+[ 153.3s] USER: Yeah,
+[ 153.6s] USER: Sarvam maybe.
+[ 178.4s] MAYA: You gave a clear overview of the Tamil Health Kiosk and explained your end‑to‑end role, which shows strong ownership. When you described the hardest technical problem, you could have detailed a specific stack decision, like why you chose ElevenLabs over alternatives, to illustrate your problem‑solving depth. Great work, and good luck with your next interview. Goodbye.

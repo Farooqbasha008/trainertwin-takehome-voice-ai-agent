@@ -180,3 +180,8 @@ entry 5). Fixed in code with a regression test.
    follow-up. The model takes "vague" generously for spoken answers. A next step is a stricter
    test in the prompt (for example "only if the answer has no concrete detail at all") and measuring the
    follow-up rate with an eval script.
+3. **A weak answer after an interruption is accepted.** In the recorded session, Maya asked question 3,
+   the user said "What?", she started to repeat it and was cut off with "The 11 labs". That fragment was
+   taken as the answer to "How did you know it was working well?" and she moved on to question 4. The
+   prompt asks for a concrete detail before `[NEXT]`, but the model treated a relevant-sounding noun as
+   enough.
